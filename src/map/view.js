@@ -266,10 +266,33 @@ function getBoundingBoxFromViewForEpsg3857(
 	};
 }
 
+function getViewFromBoundingBoxForEpsg3857(bbox) {
+	const {minLat, maxLat, minLon, maxLon} = bbox;
+	const bottomLeftEpsg3857 = projections.coordinates4326To3857({
+		lat: minLat,
+		lon: minLon,
+	});
+	const topRightEpsg3857 = projections.coordinates4326To3857({
+		lat: maxLat,
+		lon: maxLon,
+	});
+	const {x: xMin, y: yMin} = bottomLeftEpsg3857;
+	const {x: xMax, y: yMax} = topRightEpsg3857;
+
+	return {
+		center: {
+			lat: (maxLat + minLat) / 2,
+			lon: (maxLon + minLon) / 2,
+		},
+		boxRange: Math.max(xMax - xMin, yMax - yMin),
+	};
+}
+
 export default {
 	ensureViewIntegrity,
 	mergeViews,
 	getBoundingBoxFromViewForEpsg3857,
+	getViewFromBoundingBoxForEpsg3857,
 	getBoxRangeFromZoomLevel,
 	getNearestZoomLevelBoxRange,
 	getMapViewportRange,
@@ -284,6 +307,7 @@ export {
 	ensureViewIntegrity, //check use in ptr-state
 	mergeViews,
 	getBoundingBoxFromViewForEpsg3857,
+	getViewFromBoundingBoxForEpsg3857,
 	getBoxRangeFromZoomLevel,
 	getNearestZoomLevelBoxRange,
 	getMapViewportRange,
